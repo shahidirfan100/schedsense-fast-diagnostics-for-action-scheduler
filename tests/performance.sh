@@ -22,7 +22,13 @@ for size in 10000 100000; do
     else
       archive="$GITHUB_WORKSPACE/$slug.zip"
     fi
-    wp plugin install "$archive" --force --activate --quiet
+    # Deactivate in a fresh process before replacing the active plugin files.
+    # Otherwise an old callback can try to load classes from the new layout.
+    if wp plugin is-active "$slug"; then
+      wp plugin deactivate "$slug" --quiet
+    fi
+    wp plugin install "$archive" --force --quiet
+    wp plugin activate "$slug" --quiet
     for view in overview actions deep; do
       for repeat in {1..5}; do
         for cache in cold warm; do
