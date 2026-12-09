@@ -3,7 +3,7 @@ Contributors: shahidirfan100
 Tags: cron, diagnostics, queue, troubleshooting, site health
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -78,6 +78,9 @@ The report contains WordPress, PHP, database, Action Scheduler, and WooCommerce 
 5. Copyable diagnostic report with queue data availability and privacy details.
 
 == Changelog ==
+
+= 1.0.9 =
+* Updated the tested WordPress version to 7.2 after compatibility checks.
 
 = 1.0.8 =
 
