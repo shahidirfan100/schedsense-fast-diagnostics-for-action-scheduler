@@ -88,11 +88,11 @@ jobs:
             upgrade-from: '1.0.4'
             install: upgrade-1.0.4
           - php: '8.4'
-            wordpress: latest
+            wordpress: '7.2'
             action-scheduler: latest
             install: fresh
           - php: '8.4'
-            wordpress: latest
+            wordpress: '7.2'
             action-scheduler: latest
             upgrade-from: '1.0.6'
             install: upgrade-1.0.6
