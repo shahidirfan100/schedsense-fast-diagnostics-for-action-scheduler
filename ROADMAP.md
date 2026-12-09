@@ -58,3 +58,9 @@ The comparison describes published features. The benchmark compares SchedSense v
 ## Product scope
 
 Keep SchedSense focused on diagnosis and explicit, single-record cleanup. Queue execution, rescheduling, and retention remain the scheduler provider's responsibility.
+
+## WordPress 7.2 compatibility and next audit priority
+
+[Action Scheduler](https://wordpress.org/plugins/action-scheduler/): Action Scheduler already exposes a queue screen. Prioritize source attribution and clear WP-Cron versus loopback evidence; demonstrate where attribution is unknown rather than guessing.
+
+Keep WordPress compatibility claims tied to the exact release and checkout exercised by GitHub Actions. Runtime, security, and performance evidence should be reported separately.
