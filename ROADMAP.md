@@ -1,6 +1,34 @@
 # SchedSense roadmap
 
-## Current audit (1.0.5)
+## WordPress.org priorities for 12 December 2026
+
+GitHub readme stable tag **1.0.9**. [Directory snapshot](https://wordpress.org/plugins/schedsense-fast-diagnostics-for-action-scheduler/) **1.0.9**, fewer than 10 active installations.
+
+Show whether a WooCommerce queue is moving despite overdue work. Distinguish confirmed progress, ambiguous callback ownership and an external runner with unknown status.
+
+### Alternatives a user might consider
+
+| Directory listing | Documented workflow | Active installs |
+| --- | --- | --- |
+| [Listing](https://wordpress.org/plugins/modelgain-queue-health-for-action-scheduler/) | ModelGain reports runner timing, busy hooks and callback ownership. | Fewer than 10 |
+| [Listing](https://wordpress.org/plugins/wp-crontrol/) | WP Crontrol lets administrators inspect and manage WordPress cron events. | 300,000+ |
+
+These are published descriptions and rounded install bands observed on the review date. They do not measure search position or comparative performance.
+
+### Next two decisions
+
+1. **First release check** — Repeat the 100,000-action filtered view against the existing 56-query baseline. Check standalone and WooCommerce installations. Require zero diagnostic HTTP calls from that view.
+2. **Next milestone** — Test two owners on a hook, an external worker and two sites. Require uncertain ownership to stay unresolved. Check copied reports omit private arguments before promoting support workflows.
+
+### Listing experiment
+
+- **Proposed short description** — Diagnose failed or overdue Action Scheduler jobs alongside WP-Cron, loopback and REST checks. Review likely sources.
+- **First screenshot** — Show the same overdue count on a progressing and a stalled queue. Include recent completions and the reason for each diagnosis in the proposed view.
+- **FAQ to answer** — Can the queue still be progressing when WP-Cron is disabled?
+
+Record the first 20 WordPress.org results for “WooCommerce overdue scheduled actions” in the same locale each week for eight weeks. Record absence as outside the first 20. Keep the slug fixed. Compare four weeks before and after the description change, log release dates and track the public install band. Treat 10+ active installs as a planning target, not a prediction. If visibility improves without a band change, observe five first-time users attempting the pictured task before adding features.
+
+## Audit history (1.0.5)
 
 - Fix filtered Actions pagination and reduce source-cache writes. Both changes have regression checks in [the audit pull request](https://github.com/shahidirfan100/schedsense-fast-diagnostics-for-action-scheduler/pull/1).
 - Show the first HTTP response from local health checks. A redirected endpoint is useful diagnostic evidence, and request credentials stay with the original endpoint.
@@ -38,7 +66,7 @@ The Actions view stopped attempting two HTTP calls on cold loads. The Overview s
 
 The comparison describes published features. The benchmark compares SchedSense versions in the same installation.
 
-## Next (1.0.7)
+## Earlier 1.0.7 targets
 
 - Profile cold Overview scans with MariaDB query plans and a Redis object cache. On busy installations, the remaining work includes counting statuses and hydrating up to 300 sampled actions through Action Scheduler. Preserve exact queue counts and compatibility with alternate stores before changing the query path. [Action Scheduler's storage model](https://actionscheduler.org/faq/)
 - Add WooCommerce-bundled Action Scheduler and two-site multisite fixtures. Verify that each site shows its own queue, caches and runner evidence. Cover a custom worker and disabled traffic-triggered WP-Cron without treating external execution as a failure. [Action Scheduler WP-CLI guidance](https://actionscheduler.org/wp-cli/)
@@ -58,9 +86,3 @@ The comparison describes published features. The benchmark compares SchedSense v
 ## Product scope
 
 Keep SchedSense focused on diagnosis and explicit, single-record cleanup. Queue execution, rescheduling, and retention remain the scheduler provider's responsibility.
-
-## WordPress 7.2 compatibility and next audit priority
-
-[Action Scheduler](https://wordpress.org/plugins/action-scheduler/): Action Scheduler already exposes a queue screen. Prioritize source attribution and clear WP-Cron versus loopback evidence; demonstrate where attribution is unknown rather than guessing.
-
-Keep WordPress compatibility claims tied to the exact release and checkout exercised by GitHub Actions. Runtime, security, and performance evidence should be reported separately.
