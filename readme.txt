@@ -14,6 +14,12 @@ Fast diagnostics for Action Scheduler queues: review overdue and failed actions,
 
 SchedSense: Fast Diagnostics for Action Scheduler helps administrators investigate delayed or failing scheduled work. It reads Action Scheduler through its public APIs and reports queue totals, overdue pending actions, potentially stuck in-progress actions, failed actions, and relevant site health checks. Counts and source attribution are clearly identified as bounded samples where applicable.
 
+= Video walkthrough =
+
+Find a failed Action Scheduler job, check its hook and group, and copy the diagnostic report.
+
+https://www.youtube.com/watch?v=YBO6-yoWd9Q
+
 = Features =
 
 * Queue totals for pending, overdue, failed, in-progress, and completed actions.
