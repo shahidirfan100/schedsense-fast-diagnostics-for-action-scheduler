@@ -25,11 +25,13 @@ add_action( 'admin_notices', static function () {
 		});
 		const url = process.env.WP_URL;
 		qa = await startBrowserQA(page, url, join(process.env.RUNNER_TEMP, 'schedsense-browser-evidence'));
-		await page.goto(url + '/wp-login.php');
+		const plugin = url + '/wp-admin/tools.php?page=schedsense_diagnostics';
+		await page.goto(url + '/wp-login.php?redirect_to=' + encodeURIComponent(plugin));
 		await page.locator('#user_login').fill('auditadmin');
 		await page.locator('#user_pass').fill('audit-only-password');
 		await page.locator('#wp-submit').click();
-		await page.goto(url + '/wp-admin/tools.php?page=schedsense_diagnostics');
+		await page.waitForLoadState('networkidle');
+		if (page.url() !== plugin) await page.goto(plugin);
 
 		const tabs = page.locator('.schedsense-wrap .nav-tab-wrapper');
 		for (const tab of ['Actions', 'Sources', 'Report', 'Overview']) {
@@ -97,6 +99,9 @@ add_action( 'admin_notices', static function () {
 		await page.waitForLoadState('networkidle');
 		failed = false;
 		console.log('Populated queue, four tabs, five widths, notice placement and keyboard refresh verified.');
+	} catch (error) {
+		console.error('Browser workflow failed:', error);
+		throw error;
 	} finally {
 		try { if (qa) await qa.finish(failed); } finally { await browser?.close(); unlinkSync(fixture); }
 	}
