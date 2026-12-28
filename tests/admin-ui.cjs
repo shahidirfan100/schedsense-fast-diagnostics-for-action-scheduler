@@ -57,6 +57,7 @@ add_action( 'admin_notices', static function () {
 				await qa.inspect('.schedsense-wrap', tab.toLowerCase() + '-' + width);
 				if (width === 390 && ['Actions', 'Sources'].includes(tab)) {
 					const table = page.locator('.schedsense-table-wrap').first();
+					await page.keyboard.press('Tab');
 					await table.focus();
 					assert(await table.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'), tab + ' table lacks keyboard focus');
 					if (await table.evaluate(el => el.scrollWidth > el.clientWidth)) {
