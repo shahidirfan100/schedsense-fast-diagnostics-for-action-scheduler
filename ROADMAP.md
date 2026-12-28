@@ -86,3 +86,9 @@ The comparison describes published features. The benchmark compares SchedSense v
 ## Product scope
 
 Keep SchedSense focused on diagnosis and explicit, single-record cleanup. Queue execution, rescheduling, and retention remain the scheduler provider's responsibility.
+
+## Browser quality gate (candidate, December 2026)
+
+- Require the packaged-plugin audit on all existing fresh/upgrade minimum/latest WordPress/PHP fixtures to run Chrome against the seeded, populated scheduler, before lifecycle deletion. Exercise all tabs, the exact-group filter, report privacy, notice placement and keyboard refresh.
+- Test each admin tab at 320, 390, 768, 1024 and 1440 CSS pixels. Fail on overflow, serious/critical WCAG findings, JavaScript and console errors, DevTools failed network requests and HTTP 4xx/5xx. Preserve upload, SVN rehearsal, PHP debug, capability/nonce, coding standards, lifecycle, Plugin Check and separate queue performance benchmark gates.
+- Archive synthetic-site traces, diagnostics, screenshots and timing; never test production. Warnings are reported for triage rather than blanket-suppressed.
