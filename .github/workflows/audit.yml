@@ -77,7 +77,7 @@ jobs:
     name: WordPress ${{ matrix.wordpress }} / PHP ${{ matrix.php }} (${{ matrix.install }})
     needs: package
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 24
     strategy:
       fail-fast: false
       matrix:
@@ -177,13 +177,12 @@ jobs:
           unzip -q "$GITHUB_WORKSPACE/$slug.zip" -d "$RUNNER_TEMP/expected-package"
           diff -qr "$RUNNER_TEMP/expected-package/$slug" "wp-content/plugins/$slug"
           find "wp-content/plugins/$slug" -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-      - name: Check refresh button and dashboard notices in Chrome
-        if: matrix.install == 'fresh'
+      - name: Install pinned browser test dependencies
         shell: bash
         run: |
-          npm install --prefix "$RUNNER_TEMP/schedsense-browser" --no-audit --no-fund playwright-core@1.58.2
-          NODE_PATH="$RUNNER_TEMP/schedsense-browser/node_modules" node tests/admin-ui.cjs
-      - name: Exercise admin and lifecycle with an isolated queue
+          npm install --prefix "$RUNNER_TEMP/schedsense-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2 axe-core@4.10.3
+          echo "NODE_PATH=$RUNNER_TEMP/schedsense-browser/node_modules" >> "$GITHUB_ENV"
+      - name: Exercise real Chrome DevTools, admin and lifecycle with an isolated queue
         env:
           ACTION_SCHEDULER_VERSION: ${{ matrix.action-scheduler }}
         shell: bash
@@ -223,6 +222,7 @@ jobs:
             ${{ runner.temp }}/wordpress-http.log
             ${{ runner.temp }}/wordpress-1.0.6-fatal.log
             ${{ runner.temp }}/schedsense-admin-ui.png
+            ${{ runner.temp }}/schedsense-browser-evidence
             ${{ runner.temp }}/phpcs-sources.txt
             ${{ runner.temp }}/phpcs-details.txt
             ${{ runner.temp }}/schedsense-performance.csv
