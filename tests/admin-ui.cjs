@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const { mkdirSync, unlinkSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright-core');
+const { startBrowserQA } = require('./browser-qa.cjs');
 
 async function main() {
 	const fixtures = join(process.env.WP_ROOT, 'wp-content', 'mu-plugins');
@@ -14,13 +15,16 @@ add_action( 'admin_notices', static function () {
 `, { flag: 'wx' });
 
 	let browser;
+	let qa;
+	let failed = true;
 	try {
-		browser = await chromium.launch({ channel: 'chrome' });
+		browser = await chromium.launch({ channel: 'chrome', args: ['--disable-background-networking'] });
 		const page = await browser.newPage({
 			viewport: { width: 1280, height: 840 },
 			reducedMotion: 'reduce'
 		});
 		const url = process.env.WP_URL;
+		qa = await startBrowserQA(page, url, join(process.env.RUNNER_TEMP, 'schedsense-browser-evidence'));
 		await page.goto(url + '/wp-login.php');
 		await page.locator('#user_login').fill('auditadmin');
 		await page.locator('#user_pass').fill('audit-only-password');
@@ -37,7 +41,21 @@ add_action( 'admin_notices', static function () {
 					Boolean(marker.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING) &&
 					notice.querySelector('.notice-dismiss');
 			});
+			if (tab === 'Actions') {
+				await page.getByLabel('Exact group').fill('schedsense-ci');
+				await page.getByRole('button', { name: 'Filter', exact: true }).click();
+				assert((await page.locator('.schedsense-wrap').innerText()).includes('ci_failed'), 'Seeded failed action was not visible');
+			}
+			if (tab === 'Report') {
+				const report = await page.locator('#schedsense-report').inputValue();
+				assert(report.length > 0 && !report.includes('ci_private_argument'));
+			}
+			for (const width of [1440, 1024, 768, 390, 320]) {
+				await page.setViewportSize({ width, height: 840 });
+				await qa.inspect('.schedsense-wrap', tab.toLowerCase() + '-' + width);
+			}
 		}
+		await page.setViewportSize({ width: 1280, height: 840 });
 
 		const header = page.locator('.schedsense-header');
 		const notice = page.locator('#schedsense-test-admin-notice');
@@ -52,7 +70,7 @@ add_action( 'admin_notices', static function () {
 		await notice.waitFor({ state: 'hidden' });
 
 		const refresh = header.getByRole('button', { name: 'Refresh diagnostics' });
-		for (const width of [1280, 320]) {
+		for (const width of [1280, 1024, 768, 390, 320]) {
 			await page.setViewportSize({ width, height: 840 });
 			const check = await refresh.evaluate(button => {
 				const icon = button.querySelector('.dashicons');
@@ -76,10 +94,11 @@ add_action( 'admin_notices', static function () {
 		assert.equal(await refresh.evaluate(button => getComputedStyle(button).outlineColor), 'rgb(255, 255, 255)');
 		await refresh.press('Enter');
 		await page.getByText('Diagnostics refreshed.', { exact: true }).waitFor();
-		console.log('Admin notices stayed below the header on all four tabs. Refresh aligned on desktop and mobile and worked with the keyboard.');
+		await page.waitForLoadState('networkidle');
+		failed = false;
+		console.log('Populated queue, four tabs, five widths, notice placement and keyboard refresh verified.');
 	} finally {
-		await browser?.close();
-		unlinkSync(fixture);
+		try { if (qa) await qa.finish(failed); } finally { await browser?.close(); unlinkSync(fixture); }
 	}
 }
 
