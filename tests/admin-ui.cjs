@@ -55,6 +55,15 @@ add_action( 'admin_notices', static function () {
 			for (const width of [1440, 1024, 768, 390, 320]) {
 				await page.setViewportSize({ width, height: 840 });
 				await qa.inspect('.schedsense-wrap', tab.toLowerCase() + '-' + width);
+				if (width === 390 && ['Actions', 'Sources'].includes(tab)) {
+					const table = page.locator('.schedsense-table-wrap').first();
+					await table.focus();
+					assert(await table.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none'), tab + ' table lacks keyboard focus');
+					if (await table.evaluate(el => el.scrollWidth > el.clientWidth)) {
+						await table.press('ArrowRight');
+						await page.waitForFunction(() => document.querySelector('.schedsense-table-wrap').scrollLeft > 0);
+					}
+				}
 			}
 		}
 		await page.setViewportSize({ width: 1280, height: 840 });
