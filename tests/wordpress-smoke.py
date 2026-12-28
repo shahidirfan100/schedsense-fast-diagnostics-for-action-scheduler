@@ -211,6 +211,9 @@ def main():
     assert "<code>ci_failed</code>" in failures
     assert "ci_private_argument" not in failures
 
+    # Run Chrome against the actual seeded scheduler, before the lifecycle tests remove it.
+    subprocess.run(["node", str(Path(__file__).with_name("admin-ui.cjs"))], check=True)
+
     recent_url = actions_url + "&status=pending&age=under_1h&group=schedsense-ci"
     recent = request(admin, recent_url)
     assert "Showing 25 of 26 matching actions." in recent
